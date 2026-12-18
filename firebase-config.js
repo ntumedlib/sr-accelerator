@@ -1,0 +1,11 @@
+// Firebase設定檔。只有這一個檔要改。
+// 1. 到Firebase主控台：Project settings → General → Your apps → 妳的Web app → SDK setup and configuration → 選「Config」。
+// 2. 複製那一段，從 const firebaseConfig = { 開始，到 }; 結束，貼在下面兩條虛線之間。
+//    不要貼 import 開頭的那幾行。
+// 3. 貼好後檢查裡面有 databaseURL 這一行。沒有的話，到Realtime Database頁面複製最上方的網址，自己加一行 databaseURL: "那個網址",
+// 這些值本來就會出現在網頁裡，不是密碼；資料的安全靠資料庫規則。不需要傳給任何人。
+// ---------- 貼在這下面 ----------
+
+
+// ---------- 貼在這上面 ----------
+window.FIREBASE_CONFIG = (typeof firebaseConfig !== "undefined") ? firebaseConfig : {};
