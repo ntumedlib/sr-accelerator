@@ -6,6 +6,14 @@
 // 這些值本來就會出現在網頁裡，不是密碼；資料的安全靠資料庫規則。不需要傳給任何人。
 // ---------- 貼在這下面 ----------
 
-
+const firebaseConfig = {
+  apiKey: "AIzaSyA66_u6ITtPr4kv_eNpsuTLyCHcl7lcwYA",
+  authDomain: "sr-accelerator.firebaseapp.com",
+  databaseURL: "https://sr-accelerator-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "sr-accelerator",
+  storageBucket: "sr-accelerator.firebasestorage.app",
+  messagingSenderId: "596412869652",
+  appId: "1:596412869652:web:c6ac350f89548ea9770b01"
+};
 // ---------- 貼在這上面 ----------
 window.FIREBASE_CONFIG = (typeof firebaseConfig !== "undefined") ? firebaseConfig : {};
