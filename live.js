@@ -15,7 +15,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
 
 function notesHtml(text) {
   return String(text || '').split('\n').map(l => l.trim()).filter(Boolean)
-    .map(l => '<p>' + esc(l).replace(/(【[^】]*】)/g, '<b>$1</b>') + '</p>').join('');
+    .map(l => '<p>' + esc(l).replace(/(【[^】]*】)/g, '<b>$1</b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') + '</p>').join('');
 }
 
 if (!CFG.apiKey || !CFG.databaseURL) {
