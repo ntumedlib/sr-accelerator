@@ -127,7 +127,7 @@ async function start() {
     };
 
     const fb = document.getElementById('bfollow');
-    let following = true, presenterIdx = -1, remote = false;
+    let following = true, presenterIdx = -1, presenterStep = 0, remote = false;
     const paint = () => {
       fb.hidden = presenterIdx < 0;
       fb.textContent = small() ? (following ? 'Following' : 'Follow') : (following ? 'Following presenter' : 'Follow presenter');
@@ -139,10 +139,12 @@ async function start() {
       if (presenterIdx < 0) return;
       clearTimeout(settle);
       remote = true;
-      if (presenterIdx !== D.idx()) D.go(presenterIdx, false);
+      if (presenterIdx !== D.idx()) (D.goTo ? D.goTo(presenterIdx, presenterStep) : D.go(presenterIdx, false));
+      else if (D.setStep) D.setStep(presenterStep);
       // the page may still be laying itself out (a phone turning, fonts arriving): check again
       settle = setTimeout(() => {
-        if (following && presenterIdx >= 0 && D.idx() !== presenterIdx) D.go(presenterIdx, false);
+        if (following && presenterIdx >= 0 && D.idx() !== presenterIdx) (D.goTo ? D.goTo(presenterIdx, presenterStep) : D.go(presenterIdx, false));
+        else if (following && D.setStep && D.step && D.step() !== presenterStep) D.setStep(presenterStep);
         settle = setTimeout(() => { remote = false; }, 600);
       }, 600);
     };
@@ -151,6 +153,7 @@ async function start() {
     B.onValue(R(`live/${DECK_ID}`), snap => {
       const v = snap.val();
       presenterIdx = v && typeof v.id === 'string' ? D.ids.indexOf(v.id) : -1;
+      presenterStep = v && Number.isInteger(v.s) ? v.s : 0;
       if (following) jump();
       paint();
     });
@@ -172,7 +175,7 @@ async function start() {
   const bar = document.getElementById('bar');
   const liveBtn = document.createElement('button');
   liveBtn.hidden = true;
-  bar.insertBefore(liveBtn, document.getElementById('count'));
+  bar.insertBefore(liveBtn, document.getElementById('fab'));
   let broadcasting = true, timer = null;
   const paintLive = () => {
     liveBtn.textContent = broadcasting ? '● Live: students follow' : 'Live paused';
@@ -182,10 +185,11 @@ async function start() {
   const send = () => {
     if (!isPresenter || !broadcasting) return;
     const i = D.idx();
-    B.set(R(`live/${DECK_ID}`), { id: D.ids[i], i, t: B.serverTimestamp() }).catch(err => console.error(err));
+    B.set(R(`live/${DECK_ID}`), { id: D.ids[i], i, s: D.step ? D.step() : 0, t: B.serverTimestamp() }).catch(err => console.error(err));
   };
   liveBtn.onclick = () => { broadcasting = !broadcasting; paintLive(); send(); };
   D.onShow.push(() => { clearTimeout(timer); timer = setTimeout(send, 350); paintPoll(); });
+  if (D.onStep) D.onStep.push(() => { clearTimeout(timer); timer = setTimeout(send, 120); });
 
   function paintPoll() {
     const el = document.getElementById('preset');
